@@ -1,0 +1,180 @@
+/* Neon Music Game Style — modern, bright and animated */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Inter:wght@400;600&display=swap');
+
+:root {
+  --bg-dark: #030014;
+  --bg-gradient: radial-gradient(circle at 20% 20%, #18004b 0%, #030014 80%);
+  --neon-pink: #ff2fd6;
+  --neon-blue: #00f3ff;
+  --neon-purple: #9d4edd;
+  --text-color: #e5e7eb;
+  --card-bg: rgba(255,255,255,0.05);
+  --card-border: rgba(255,255,255,0.1);
+}
+
+/* ----- GLOBAL LAYOUT ----- */
+body {
+  background: var(--bg-gradient);
+  font-family: 'Inter', sans-serif;
+  color: var(--text-color);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.container {
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 25px rgba(0, 255, 255, 0.1);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 700px;
+  padding: 2.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: fadeIn 0.8s ease forwards;
+}
+
+.container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,47,214,0.1), rgba(0,243,255,0.08));
+  filter: blur(40px);
+  z-index: -1;
+}
+
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.2rem;
+  color: var(--neon-blue);
+  text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-purple);
+  margin-bottom: 1.2rem;
+  letter-spacing: 2px;
+}
+
+/* ----- BUTTONS ----- */
+button {
+  background: linear-gradient(90deg, var(--neon-pink), var(--neon-blue));
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 25px rgba(255, 47, 214, 0.6), 0 0 40px rgba(0,243,255,0.4);
+}
+
+/* ----- SONG SECTION ----- */
+#songInfo {
+  margin-top: 1.5rem;
+}
+
+#albumArt {
+  width: 180px;
+  height: 180px;
+  border-radius: 16px;
+  object-fit: cover;
+  box-shadow: 0 0 25px rgba(255, 47, 214, 0.5);
+  transition: transform 0.3s ease;
+}
+
+#albumArt:hover {
+  transform: scale(1.08) rotate(1deg);
+}
+
+#trackName {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-top: 0.8rem;
+  color: #fff;
+  text-shadow: 0 0 10px var(--neon-purple);
+}
+
+/* ----- AUDIO PLAYER ----- */
+audio {
+  margin-top: 1rem;
+  width: 100%;
+  border-radius: 10px;
+  filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.3));
+}
+
+/* ----- OPTIONS (years) ----- */
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 1.5rem;
+}
+
+.option-btn {
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-color);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.option-btn:hover {
+  background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
+  color: white;
+  box-shadow: 0 0 15px rgba(157,78,221,0.5);
+}
+
+.option-correct {
+  background: linear-gradient(90deg, #00ff95, #00e0ff);
+  color: white;
+  box-shadow: 0 0 25px rgba(0,255,149,0.5);
+}
+
+.option-wrong {
+  background: linear-gradient(90deg, #ff1b6b, #ff8a00);
+  color: white;
+  box-shadow: 0 0 25px rgba(255,27,107,0.5);
+}
+
+/* ----- RESULT ----- */
+#result {
+  margin-top: 1rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(0,243,255,0.5);
+}
+
+/* ----- ANIMATIONS ----- */
+@keyframes fadeIn {
+  from {opacity: 0; transform: translateY(20px);}
+  to {opacity: 1; transform: translateY(0);}
+}
+
+/* ----- RESPONSIVE ----- */
+@media (max-width: 640px) {
+  #albumArt {
+    width: 140px;
+    height: 140px;
+  }
+  h2 {
+    font-size: 1.8rem;
+  }
+  .options {
+    grid-template-columns: 1fr;
+  }
+}
+

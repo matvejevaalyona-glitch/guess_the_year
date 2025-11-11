@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Guess Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="container">
+    <h2>🎵 Guess the Year!</h2>
+
+    <button id="newSongBtn">Get New Song</button>
+
+    <div id="songInfo" class="hidden">
+      <img id="albumArt" alt="Album Art" />
+      <p id="trackName"></p>
+      <audio id="previewAudio" controls></audio>
+    </div>
+
+    <div id="yearOptions" class="options hidden"></div>
+
+    <p id="result"></p>
+  </div>
+
+  <script>
+    let currentSong = null;
+    let correctYear = null;
+    let answered = false;
+
+    async function getRandomSong() {
+      const resultEl = document.getElementById("result");
+      const songInfo = document.getElementById("songInfo");
+      const yearOptions = document.getElementById("yearOptions");
+      resultEl.innerText = "Loading a hit song... 🎧";
+      songInfo.classList.add("hidden");
+      yearOptions.classList.add("hidden");
+
+      try {
+        const searchTerms = ["top hits", "billboard", "pop", "rock", "hit"];
+        const randomTerm = searchTerms[Math.floor(Math.random() * searchTerms.length)];
+        const response = await fetch(`https://itunes.apple.com/search?term=${randomTerm}&entity=song&limit=50`);
+        const data = await response.json();
+
+        const filtered = data.results.filter(song =>
+          song.releaseDate &&
+          song.artworkUrl100 &&
+          song.previewUrl &&
+          parseInt(song.releaseDate) >= 1985 &&
+          parseInt(song.releaseDate) <= 2025
+        );
+
+        if (!filtered.length) throw new Error("No songs found");
+
+        currentSong = filtered[Math.floor(Math.random() * filtered.length)];
+        correctYear = new Date(currentSong.releaseDate).getFullYear();
+        answered = false;
+
+        document.getElementById("trackName").innerText = `${currentSong.trackName} — ${currentSong.artistName}`;
+        document.getElementById("albumArt").src = currentSong.artworkUrl100.replace("100x100", "400x400");
+        document.getElementById("previewAudio").src = currentSong.previewUrl;
+
+        songInfo.classList.remove("hidden");
+        generateYearOptions(correctYear);
+        resultEl.innerText = "";
+      } catch (e) {
+        resultEl.innerText = "Error loading song 😢 Try again!";
+      }
+    }
+
+    function generateYearOptions(correctYear) {
+      const optionsContainer = document.getElementById("yearOptions");
+      optionsContainer.innerHTML = "";
+      const years = new Set([correctYear]);
+
+      while (years.size < 4) {
+        const randomYear = correctYear + Math.floor(Math.random() * 10 - 5);
+        if (randomYear >= 1985 && randomYear <= 2025) years.add(randomYear);
+      }
+
+      const shuffled = Array.from(years).sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(year => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = year;
+        btn.onclick = () => checkAnswer(year, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      optionsContainer.classList.remove("hidden");
+    }
+
+    function checkAnswer(selectedYear, button) {
+      if (answered) return;
+      answered = true;
+
+      const buttons = document.querySelectorAll("#yearOptions button");
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selectedYear === correctYear) {
+        button.classList.add("option-correct");
+        document.getElementById("result").innerText = `✅ Correct! ${currentSong.trackName} came out in ${correctYear}.`;
+      } else {
+        button.classList.add("option-wrong");
+        document.getElementById("result").innerText = `❌ Wrong! It was released in ${correctYear}.`;
+      }
+    }
+
+    document.getElementById("newSongBtn").addEventListener("click", getRandomSong);
+  </script>
+</body>
+</html>
+
+
